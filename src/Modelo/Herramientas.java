@@ -11,7 +11,7 @@ import java.util.ArrayList;
  * @author kraterice
  */
 public class Herramientas {
-    public static void mostrarVector(ArrayList<String> vector) {
+    public static void mostrarVector(ArrayList<Integer> vector) {
         System.out.println("╔═══════════════════════════╗");
         System.out.println("║        CONTENIDO         ║");
         System.out.println("╠═══════════════════════════╣");

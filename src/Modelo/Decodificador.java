@@ -4,7 +4,7 @@
  */
 package Modelo;
 
-import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
@@ -26,11 +26,8 @@ public class Decodificador {
 
     public String[] separador(String texto) {//resive una linea con [] y devuelve un vector con los ()
         int limitantes = texto.indexOf(']');
-        String parentesis = texto.substring(1, limitantes);
-        String[] datos = parentesis.split("\\)");
-        for (int i = 0; i < datos.length; i++) {
-            datos[i] = datos[i].trim() + ")";
-        }
+        String limitacion = texto.substring(1, limitantes);
+        String[] datos = limitacion.split(",");
         return datos;
     }
 
@@ -38,61 +35,131 @@ public class Decodificador {
         return texto != null && texto.matches("\\d+");
     }
 
-   public int decBasePers(String character) {
-    int decimal = 0;
-
-    // Si es número entero (ejemplo "0", "1", "25")
-    if (character.matches("-?\\d+")) {
-        decimal = Integer.parseInt(character);
-    } else {
-        char c = character.charAt(0); // tomamos el primer carácter
-        Integer valor = mapa.get(c);  // buscamos como Character
-        if (valor != null) {
-            decimal = valor;
-        } else {
-            System.out.println("Caracter no reconocido: " + character + " (Unicode: " + (int)c + ")");
-            decimal = -1; // o lanza excepción
-        }
+    public char transformador(String texto, int base) {
+        String[] datos = this.separador(texto);
+        char dato = this.Decodificador(datos, base);
+        return dato;
     }
-    return decimal;
-}
 
-    public int convertirABase10(int[] numero, int baseOrigen) {
+    public char Decodificador(String[] character, int base) {//ingresa una lista de caracteres y devuelve una letra
+        ArrayList<Integer> unicodes = new ArrayList<Integer>();
+        switch (base) {
+            case 256: {
+                for (int i = 0; i < character.length; i++) {
+                    Integer unicode = 0;
+                    System.out.println(character[i]);
+                    if (this.esEntero(character[i])) { // verifica que solo tenga dígitos
+                        int valor = Integer.parseInt(character[i]);
+                        if (valor < 10) {
+                            unicode = valor;
+                        }
+                    } else {
+                        System.out.println((int) character[i].charAt(0));
+                        unicode = (int) character[i].charAt(0) - 13312 + 10;
+                        System.out.println(unicode);
+                    }
+
+                    unicodes.add(unicode);
+
+                }
+                break;
+            }
+            case 512: {
+                for (int i = 0; i < character.length; i++) {
+                    Integer unicode = 0;
+                    System.out.println(character[i]);
+                    if (this.esEntero(character[i])) { // verifica que solo tenga dígitos
+                        int valor = Integer.parseInt(character[i]);
+                        if (valor < 11) {
+                            unicode = valor;
+                        }
+                    } else {
+                        System.out.println((int) character[i].charAt(0));
+                        unicode = (int) character[i].charAt(0) - 13312 + 9;
+                        System.out.println(unicode);
+                    }
+
+                    unicodes.add(unicode);
+
+                }
+                break;
+            }
+            case 1024:
+                for (int i = 0; i < character.length; i++) {
+                    Integer unicode = 0;
+                    System.out.println(character[i]);
+                    if (this.esEntero(character[i])) { // verifica que solo tenga dígitos
+                        int valor = Integer.parseInt(character[i]);
+                        if (valor < 12) {
+                            unicode = valor;
+                        }
+                    } else {
+                        System.out.println((int) character[i].charAt(0));
+                        unicode = (int) character[i].charAt(0) - 13312 + 8;
+                        System.out.println(unicode);
+                    }
+
+                    unicodes.add(unicode);
+
+                }
+                break;
+            case 2048: {
+                for (int i = 0; i < character.length; i++) {
+                    Integer unicode = 0;
+                    System.out.println(character[i]);
+                    if (this.esEntero(character[i])) { // verifica que solo tenga dígitos
+                        int valor = Integer.parseInt(character[i]);
+                        if (valor < 13) {
+                            unicode = valor;
+                        }
+                    } else {
+                        System.out.println((int) character[i].charAt(0));
+                        unicode = (int) character[i].charAt(0) - 13312 + 7;
+                        System.out.println(unicode);
+                    }
+
+                    unicodes.add(unicode);
+
+                }
+                break;
+            }
+            case 4096: {
+                for (int i = 0; i < character.length; i++) {
+                    Integer unicode = 0;
+                    System.out.println(character[i]);
+                    if (this.esEntero(character[i])) { // verifica que solo tenga dígitos
+                        int valor = Integer.parseInt(character[i]);
+                        if (valor < 14) {
+                            unicode = valor;
+                        }
+                    } else {
+                        System.out.println((int) character[i].charAt(0));
+                        unicode = (int) character[i].charAt(0) - 13312 + 6;
+                        System.out.println(unicode);
+                    }
+
+                    unicodes.add(unicode);
+
+                }
+                break;
+            }
+
+        }
+        int base10 = this.convertirABase10(unicodes, base);
+        Herramientas.mostrarVector(unicodes);
+        return (char) base10;
+    }
+
+    public int convertirABase10(ArrayList<Integer> unicodes, int baseOrigen) {
         int resultado = 0;
 
-        for (int i = 0; i < numero.length; i++) {
-            int digito = numero[i];
-            int exp = numero.length - 1 - i; // posición del dígito
+        for (int i = 0; i < unicodes.size(); i++) {
+            System.out.println(unicodes.get(i));
+            int digito = unicodes.get(i);
+            int exp = unicodes.size() - 1 - i; // posición del dígito
             resultado += digito * Math.pow(baseOrigen, exp);
         }
         return resultado;
-    }
-
-    public int convertirCharInt(String texto) {//coge los datos puros dentro del parentesis y lo transforma a decimal
-        Codificador cod = new Codificador();
-        int fin = texto.indexOf(')');
-        String datos = texto.substring(1, fin);
-        String[] partes = datos.split(",");
-        String binarioConcat = "";
-        for (int i = 0; i < partes.length; i++) {
-            int decimal = this.decBasePers(partes[i]);
-            String binario = cod.converitBinario(decimal);
-            binarioConcat = binarioConcat + binario;
-        }
-        int decimal = Integer.parseInt(binarioConcat, 2);
-        return decimal;
-    }
-
-    public String transformador(String texto, int base_origen) {
-        String[] parentesis = this.separador(texto);
-        int[] numeros = new int[parentesis.length];
-        for (int i = 0; i < parentesis.length; i++) {
-            String datos = parentesis[i];
-            numeros[i] = this.convertirCharInt(datos);
-        }
-        int dato = this.convertirABase10(numeros, base_origen);
-        String letra = Character.toString((char) dato);
-        return letra;
     }
 
     public String decodificarMensaje(String texto, int base_origen) {
@@ -104,10 +171,11 @@ public class Decodificador {
         // Dividir en bloques [ ... ]
         String[] bloques = texto.split("(?<=\\])");
 
-        for (String bloque : bloques) {
-            bloque = bloque.trim();
+        for (int i = 0; i < bloques.length; i++) {
+            String bloque = bloques[i].trim();
             if (!bloque.isEmpty()) {
-                resultado.append(this.transformador(bloque, base_origen));
+                String[] datos = this.separador(bloque); // separa los caracteres de este bloque
+                resultado.append(this.Decodificador(datos, base_origen)); // decodifica solo este bloque
             }
         }
 

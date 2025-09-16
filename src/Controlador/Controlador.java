@@ -4,6 +4,7 @@
  */
 package Controlador;
 
+import Modelo.ArchivoManager;
 import Modelo.Codificador;
 import Modelo.Herramientas;
 import Vista.formulario;
@@ -19,10 +20,12 @@ public class Controlador implements ActionListener {
 
     formulario vis;
     Codificador mod;
+    ArchivoManager arc;
 
     public Controlador() {
         mod = new Codificador();
         vis = new formulario();
+        arc=new ArchivoManager();
         vis.setVisible(true);
         vis.getBoton().addActionListener(this);
         vis.getRb512().addActionListener(this);
@@ -39,49 +42,39 @@ public class Controlador implements ActionListener {
         if (a.getSource() == vis.getBoton()) {
             if (vis.getRb256().isSelected()) {
                 base = 256;
-                division = 8;
+                division = 2;
             } else if (vis.getRb512().isSelected()) {
                 base = 512;
-                division = 9;
+                division = 3;
             } else if (vis.getRb1024().isSelected()) {
                 base = 1024;
-                division = 10;
+                division = 4;
             } else if (vis.getRb2048().isSelected()) {
                 base = 2048;
-                division = 11;
+                division = 5;
             } else if (vis.getRb4096().isSelected()) {
                 base = 4096;
-                division = 12;
+                division = 6;
             }
             System.out.println("Base seleccionada: " + base + ", división: " + division);
-            String texto = vis.getTxtTextoOriginal().getText();
-            Object char_unicode[] = new Object[texto.length()];
+            String texto = arc.leerArchivo("C:\\Users\\pc\\OneDrive\\Documentos\\NetBeansProjects\\DiseñoLogico-2\\textoOriginal.txt");
+            vis.getTxtTextoOriginal().setText(texto);
+            
+            int char_unicode[] = new int[texto.length()];
             for (int i = 0; i < texto.length(); i++) {
                 int numero_unicode = texto.codePointAt(i);
                 char_unicode[i] = numero_unicode;
                 System.out.println("numero char ser:" + char_unicode[i]);
             }
+            ArrayList<ArrayList<String>> caracteres=new ArrayList<ArrayList<String>>();//arraylist principal
             for (int i = 0; i < char_unicode.length; i++) {
-                ArrayList<ArrayList> ListaNivel2 = new ArrayList();
-                ArrayList<Integer> codificado = new ArrayList();
-                codificado = mod.Divisordebase(base, (int) char_unicode[i]);
-
-                for (int e = 0; e < codificado.size(); e++) {
-                    ArrayList<String> bloquesBinario = new ArrayList<>();
-                    String temp = mod.Divisordebase(codificado.get(e));
-                    ArrayList<String> temporal = mod.bloquesBitsCrudo(temp, division); // divide en bloques de 2
-                    Herramientas.mostrarVector(temporal);
-                    for (int u = 0; u < temporal.size(); u++) {
-                        System.out.println("+" + temporal.get(u) + "+");
-                        String convertido = mod.convertir_2_Pers(temporal.get(u));
-                        System.out.println("-" + convertido + "-");
-                        bloquesBinario.add(convertido);
-                    }
-                    ListaNivel2.add(bloquesBinario);
-                }
-                char_unicode[i] = ListaNivel2;
+                ArrayList<Integer> residuosDiv=mod.Divisordebase(base,char_unicode[i]);
+                ArrayList<String> transformado=mod.convertirAbasPer(residuosDiv, base);
+                caracteres.add(transformado);
             }
-            vis.getTxtTextoCodificado().setText(Codificador.formatear(char_unicode));
+            String codificado=Codificador.formatear(caracteres);
+            vis.getTxtTextoCodificado().setText(codificado);
+            arc.escribirArchivo("C:\\Users\\pc\\OneDrive\\Documentos\\NetBeansProjects\\DiseñoLogico-2\\textoCodificado.txt", codificado);
         }
 
     }
